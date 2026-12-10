@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>课程表</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f4f8;
+    display: flex;
+    justify-content: center;
+    padding: 30px;
+  }
+  .sheet {
+    background: #fff;
+    padding: 30px 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    width: 900px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 8px;
+    margin-bottom: 6px;
+    color: #2c3e50;
+  }
+  .info {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  th, td {
+    border: 1px solid #b8c4d0;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 15px;
+  }
+  th {
+    background: #4a7ebb;
+    color: #fff;
+    padding: 10px 0;
+    font-weight: 600;
+  }
+  td.time {
+    background: #eef3f9;
+    color: #556;
+    font-size: 13px;
+    width: 110px;
+  }
+  td.course {
+    height: 52px;
+    cursor: text;
+  }
+  td.course:focus {
+    outline: 2px solid #4a7ebb;
+    background: #f5f9ff;
+  }
+  .noon td { border-top: 2px solid #4a7ebb; }
+  .footer {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #aaa;
+    text-align: right;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sheet { box-shadow: none; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>课 程 表</h1>
+  <div class="info">
+    班级：<span contenteditable="true" style="border-bottom:1px solid #ccc;padding:0 30px;">　</span>
+    姓名：<span contenteditable="true" style="border-bottom:1px solid #ccc;padding:0 30px;">　</span>
+    学期：<span contenteditable="true" style="border-bottom:1px solid #ccc;padding:0 30px;">　</span>
+  </div>
+  <table>
+    <tr>
+      <th style="width:110px;">时间</th>
+      <th>星期一</th><th>星期二</th><th>星期三</th><th>星期四</th><th>星期五</th><th>星期六</th><th>星期日</th>
+    </tr>
+    <tr><td class="time">第1节<br>8:00-8:45</td>
+      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
+    <tr><td class="time">第2节<br>8:55-9:40</td>
+      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
+    <tr class="noon"><td class="time">午休<br>9:40-10:00</td>
+      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
+    <tr><td class="time">第3节<br>10:00-10:45</td>
+      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
+    <tr><td class="time">第4节<br>10:55-11:40</td>
+      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
+    <tr><td class="time">午间<br>11:40-14:00</td>
+      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
+    <tr><td class="time">第5节<br>14:00-14:45</td>
+      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
+    <tr><td class="time">第6节<br>14:55-15:40</td>
+      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
+    <tr><td class="time">第7节<br>16:00-16:45</td>
+      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
+    <tr><td class="time">第8节<br>16:55-17:40</td>
+      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
+  </table>
+  <div class="footer">提示：所有文字都可以直接点击修改，改完用浏览器打印（Ctrl/Cmd+P）即可保存或打印。</div>
+</div>
+</body>
+</html>
