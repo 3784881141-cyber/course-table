@@ -2,115 +2,598 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>课程表</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>课程记录</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; }
   body {
     font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: #f0f4f8;
-    display: flex;
-    justify-content: center;
-    padding: 30px;
+    background: #f0f2f5;
+    color: #333;
+    min-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
   }
-  .sheet {
+  .page { width: 100%; padding: 12px 12px 24px; }
+
+  /* ---------- 通用 ---------- */
+  .card {
     background: #fff;
-    padding: 30px 35px;
     border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0,0,0,.08);
-    width: 900px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
   }
-  h1 {
-    text-align: center;
-    font-size: 28px;
-    letter-spacing: 8px;
-    margin-bottom: 6px;
-    color: #2c3e50;
-  }
-  .info {
-    text-align: center;
-    color: #888;
-    font-size: 14px;
-    margin-bottom: 20px;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-  }
-  th, td {
-    border: 1px solid #b8c4d0;
-    text-align: center;
-    vertical-align: middle;
+  .card-title {
     font-size: 15px;
-  }
-  th {
-    background: #4a7ebb;
-    color: #fff;
-    padding: 10px 0;
     font-weight: 600;
+    color: #555;
+    margin-bottom: 12px;
+    padding-left: 8px;
+    border-left: 3px solid #4a90d9;
   }
-  td.time {
-    background: #eef3f9;
-    color: #556;
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    touch-action: manipulation;
+  }
+  .btn {
+    padding: 12px 18px;
+    font-size: 16px;
+    min-height: 44px;
+    border-radius: 8px;
+  }
+  .btn-primary { background: #4a90d9; color: #fff; }
+  .btn-primary:active { background: #3a7bc0; }
+  .btn-danger  { background: #e05b5b; color: #fff; }
+  .btn-danger:active { background: #c74949; }
+  .btn-plain   { background: #eef1f5; color: #555; }
+  .btn-plain:active { background: #dfe3e9; }
+
+  /* ---------- 首页:月份导航 ---------- */
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .month-nav .title { font-size: 18px; font-weight: 600; }
+  .month-nav button {
+    background: #eef1f5;
+    padding: 8px 16px;
+    font-size: 14px;
+    min-height: 36px;
+  }
+
+  /* ---------- 首页:日期网格 ---------- */
+  .week-row, .day-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .week-row div {
+    text-align: center;
     font-size: 13px;
-    width: 110px;
+    color: #999;
+    padding: 4px 0;
   }
-  td.course {
-    height: 52px;
-    cursor: text;
+  .day-cell {
+    position: relative;
+    background: #f7f9fc;
+    border: 1px solid #e5e9f0;
+    border-radius: 8px;
+    min-height: 64px;
+    padding: 6px 2px;
+    text-align: center;
+    cursor: pointer;
+    transition: background .15s;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  td.course:focus {
-    outline: 2px solid #4a7ebb;
-    background: #f5f9ff;
+  .day-cell:active { background: #eaf1fb; }
+  .day-cell .num { font-size: 16px; font-weight: 600; margin-top: 2px; }
+  .day-cell.empty { background: transparent; border: none; cursor: default; }
+  .day-cell.today { border-color: #4a90d9; background: #eaf3fd; }
+  .day-cell .badge {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: #4a90d9;
+    color: #fff;
   }
-  .noon td { border-top: 2px solid #4a7ebb; }
-  .footer {
-    margin-top: 12px;
-    font-size: 12px;
-    color: #aaa;
+
+  /* ---------- 首页:课时统计 ---------- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .stat-item {
+    background: #f7f9fc;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .stat-item .name { font-size: 13px; color: #888; margin-bottom: 6px; }
+  .stat-item .hours { font-size: 22px; font-weight: 700; color: #4a90d9; }
+  .stat-item .hours small { font-size: 12px; font-weight: 400; color: #aaa; }
+
+  /* ---------- 记录页 ---------- */
+  .record-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .record-head .date-title { font-size: 18px; font-weight: 600; }
+  .form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+  .form-row label {
+    width: 72px;
+    flex-shrink: 0;
+    font-size: 15px;
+    color: #666;
     text-align: right;
   }
-  @media print {
-    body { background: #fff; padding: 0; }
-    .sheet { box-shadow: none; width: 100%; }
+  .block-label {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 8px;
   }
+  .chip-grid {
+    display: grid;
+    gap: 8px;
+  }
+  .chip-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .chip-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .chip-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .chip {
+    font-family: inherit;
+    font-size: 15px;
+    min-height: 40px;
+    padding: 8px 4px;
+    border-radius: 8px;
+    border: 1px solid #d5dae3;
+    background: #fff;
+    color: #555;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: all .12s;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.active {
+    background: #4a90d9;
+    border-color: #4a90d9;
+    color: #fff;
+    font-weight: 600;
+  }
+  .form-block { margin-bottom: 14px; }
+  .form-row select, .form-row input[type=text] {
+    flex: 1;
+    min-width: 0;
+    font-family: inherit;
+    font-size: 16px; /* iOS 下小于 16px 会触发聚焦放大 */
+    padding: 10px;
+    min-height: 44px;
+    border: 1px solid #d5dae3;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .form-row select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .form-row select:focus, .form-row input:focus { border-color: #4a90d9; }
+  .time-row { display: flex; gap: 10px; }
+  .time-row .half { flex: 1; }
+  .time-row .half label {
+    width: auto;
+    text-align: left;
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .btn-row .btn { flex: 1; }
+
+  /* ---------- 记录页:当日课程列表 ---------- */
+  .course-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f7f9fc;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .course-item .info { font-size: 14px; line-height: 1.6; }
+  .course-item .info b { font-size: 15px; }
+  .course-item .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    margin-left: 6px;
+    color: #fff;
+  }
+  .tag-一对一 { background: #e08b3a; }
+  .tag-班课  { background: #4a90d9; }
+  .course-item .del {
+    background: #fdeaea;
+    color: #c74949;
+    padding: 8px 14px;
+    font-size: 14px;
+    min-height: 36px;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+  .empty-tip { text-align: center; color: #aaa; font-size: 14px; padding: 20px 0; }
 </style>
 </head>
 <body>
-<div class="sheet">
-  <h1>课 程 表</h1>
-  <div class="info">
-    班级：<span contenteditable="true" style="border-bottom:1px solid #ccc;padding:0 30px;">　</span>
-    姓名：<span contenteditable="true" style="border-bottom:1px solid #ccc;padding:0 30px;">　</span>
-    学期：<span contenteditable="true" style="border-bottom:1px solid #ccc;padding:0 30px;">　</span>
+
+<!-- ==================== 首页 ==================== -->
+<div id="view-home" class="page">
+  <div class="card">
+    <div class="month-nav">
+      <button class="btn-plain" id="btn-prev-month">◀ 上月</button>
+      <div class="title" id="month-title"></div>
+      <button class="btn-plain" id="btn-next-month">下月 ▶</button>
+    </div>
+    <div class="week-row">
+      <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+    </div>
+    <div class="day-grid" id="day-grid"></div>
   </div>
-  <table>
-    <tr>
-      <th style="width:110px;">时间</th>
-      <th>星期一</th><th>星期二</th><th>星期三</th><th>星期四</th><th>星期五</th><th>星期六</th><th>星期日</th>
-    </tr>
-    <tr><td class="time">第1节<br>8:00-8:45</td>
-      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
-    <tr><td class="time">第2节<br>8:55-9:40</td>
-      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
-    <tr class="noon"><td class="time">午休<br>9:40-10:00</td>
-      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
-    <tr><td class="time">第3节<br>10:00-10:45</td>
-      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
-    <tr><td class="time">第4节<br>10:55-11:40</td>
-      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
-    <tr><td class="time">午间<br>11:40-14:00</td>
-      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
-    <tr><td class="time">第5节<br>14:00-14:45</td>
-      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
-    <tr><td class="time">第6节<br>14:55-15:40</td>
-      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
-    <tr><td class="time">第7节<br>16:00-16:45</td>
-      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
-    <tr><td class="time">第8节<br>16:55-17:40</td>
-      <td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td><td class="course" contenteditable="true"></td></tr>
-  </table>
-  <div class="footer">提示：所有文字都可以直接点击修改，改完用浏览器打印（Ctrl/Cmd+P）即可保存或打印。</div>
+
+  <div class="card">
+    <div class="card-title">课时统计</div>
+    <div class="stat-grid">
+      <div class="stat-item">
+        <div class="name">一对一</div>
+        <div class="hours"><span id="stat-1v1">0</span><small> 课时</small></div>
+      </div>
+      <div class="stat-item">
+        <div class="name">白班课</div>
+        <div class="hours"><span id="stat-day">0</span><small> 课时</small></div>
+      </div>
+      <div class="stat-item">
+        <div class="name">晚班课</div>
+        <div class="hours"><span id="stat-night">0</span><small> 课时</small></div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<!-- ==================== 记录页 ==================== -->
+<div id="view-record" class="page" style="display:none">
+  <div class="record-head">
+    <div class="date-title" id="record-date-title"></div>
+    <button class="btn-plain btn" id="btn-back">← 返回</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">添加课程</div>
+
+    <div class="form-block">
+      <div class="block-label">课程名称</div>
+      <div class="chip-grid cols-3" id="chip-course"></div>
+    </div>
+
+    <div class="form-block">
+      <div class="block-label">课程类型</div>
+      <div class="chip-grid cols-2" id="chip-type"></div>
+    </div>
+
+    <div class="form-block">
+      <div class="block-label">课程分类</div>
+      <div class="chip-grid cols-4" id="chip-category"></div>
+    </div>
+
+    <div class="form-row time-row">
+      <div class="half">
+        <label>开始时间</label>
+        <select id="sel-start"></select>
+      </div>
+      <div class="half">
+        <label>结束时间</label>
+        <select id="sel-end"></select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>备注</label>
+      <input type="text" id="inp-note" maxlength="50" placeholder="一两行文字即可">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-add">添加确认</button>
+      <button class="btn btn-danger" id="btn-del-last">删除</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">当日课程</div>
+    <div id="course-list"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-plain" id="btn-back2" style="flex:1">确认所有课程,返回上一级日期</button>
+  </div>
+</div>
+
+<script>
+/* ================= 基础数据 ================= */
+const COURSES = ["办公","MS二级","WPS二级","CAD","3DMAX","Sketchup","酷家乐",
+  "Vray渲染","Enscape渲染","D5渲染","室内理论","实训","室内AI绘图","电脑基础","补课"];
+const TYPES = ["一对一","班课"];
+const CATEGORIES = ["上午","下午","加课","晚课"];
+
+/* 时间选项:8:30 ~ 21:30,步长 15 分钟 */
+const TIME_OPTIONS = [];
+for (let m = 8*60+30; m <= 21*60+30; m += 15) {
+  TIME_OPTIONS.push(String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
+}
+
+/* ================= 数据存储(localStorage) ================= */
+const STORE_KEY = "courseRecordsV1";
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch(e) { return {}; }
+}
+function saveStore(store) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(store));
+}
+
+/* ================= 课时统计规则 =================
+   17:30 之前结束的课程:一对一单独算,其余算白班课
+   17:30 之后(含 17:30)结束的课程:一律算晚班课 */
+function toMin(t) {
+  const [h, m] = t.split(":").map(Number);
+  return h*60 + m;
+}
+function bucketOf(entry) {
+  if (toMin(entry.end) >= 17*60+30) return "晚班课";
+  if (entry.type === "一对一") return "一对一";
+  return "白班课";
+}
+function durationOf(entry) {
+  return (toMin(entry.end) - toMin(entry.start)) / 60;
+}
+
+/* ================= 状态 ================= */
+let viewYear, viewMonth;            // 首页显示的月份
+let currentDate = null;            // 当前进入记录页的日期 YYYY-MM-DD
+
+/* ================= 首页 ================= */
+function fmtDate(y, m, d) {
+  return y + "-" + String(m+1).padStart(2,"0") + "-" + String(d).padStart(2,"0");
+}
+function renderHome() {
+  const store = loadStore();
+  const today = new Date();
+  document.getElementById("month-title").textContent =
+    viewYear + " 年 " + (viewMonth+1) + " 月";
+
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+  const grid = document.getElementById("day-grid");
+  grid.innerHTML = "";
+
+  for (let i = 0; i < firstDay; i++) {
+    const e = document.createElement("div");
+    e.className = "day-cell empty";
+    grid.appendChild(e);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = fmtDate(viewYear, viewMonth, d);
+    const cell = document.createElement("div");
+    cell.className = "day-cell";
+    if (today.getFullYear() === viewYear && today.getMonth() === viewMonth && today.getDate() === d)
+      cell.classList.add("today");
+
+    const num = document.createElement("div");
+    num.className = "num";
+    num.textContent = d;
+    cell.appendChild(num);
+
+    const courses = store[key] || [];
+    if (courses.length > 0) {
+      const badge = document.createElement("div");
+      badge.className = "badge";
+      badge.textContent = courses.length + " 节课";
+      cell.appendChild(badge);
+    }
+    cell.onclick = () => openRecord(key);
+    grid.appendChild(cell);
+  }
+  renderStats(store);
+}
+function renderStats(store) {
+  const result = { "一对一": 0, "白班课": 0, "晚班课": 0 };
+  for (const key in store) {
+    for (const entry of store[key]) {
+      result[bucketOf(entry)] += durationOf(entry);
+    }
+  }
+  document.getElementById("stat-1v1").textContent = result["一对一"];
+  document.getElementById("stat-day").textContent = result["白班课"];
+  document.getElementById("stat-night").textContent = result["晚班课"];
+}
+
+/* ================= 记录页 ================= */
+function openRecord(dateKey) {
+  currentDate = dateKey;
+  document.getElementById("record-date-title").textContent =
+    dateKey + " 课程记录";
+  document.getElementById("view-home").style.display = "none";
+  document.getElementById("view-record").style.display = "block";
+  renderCourseList();
+}
+function backHome() {
+  currentDate = null;
+  document.getElementById("view-record").style.display = "none";
+  document.getElementById("view-home").style.display = "block";
+  renderHome();
+}
+function renderCourseList() {
+  const store = loadStore();
+  const list = document.getElementById("course-list");
+  const courses = store[currentDate] || [];
+  list.innerHTML = "";
+  if (courses.length === 0) {
+    list.innerHTML = '<div class="empty-tip">今天还没有课程</div>';
+    return;
+  }
+  courses.forEach((c, idx) => {
+    const item = document.createElement("div");
+    item.className = "course-item";
+    item.innerHTML =
+      '<div class="info">' +
+        "<b>" + c.course + "</b>" +
+        '<span class="tag tag-' + c.type + '">' + c.type + "</span>" +
+        '<span class="tag" style="background:#7a8ba0">' + c.category + "</span><br>" +
+        c.start + " ~ " + c.end +
+        (c.note ? "<br>备注:" + c.note : "") +
+      "</div>";
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = "删除";
+    del.onclick = () => {
+      if (!confirm("确定删除这条课程?")) return;
+      store[currentDate].splice(idx, 1);
+      if (store[currentDate].length === 0) delete store[currentDate];
+      saveStore(store);
+      renderCourseList();
+    };
+    item.appendChild(del);
+    list.appendChild(item);
+  });
+}
+
+/* ================= 事件绑定 ================= */
+/* ================= 表单状态 ================= */
+const form = { course: "", type: "", category: "" };
+
+function buildChips(containerId, options, key) {
+  const box = document.getElementById(containerId);
+  box.innerHTML = "";
+  options.forEach(val => {
+    const b = document.createElement("button");
+    b.className = "chip" + (form[key] === val ? " active" : "");
+    b.textContent = val;
+    b.onclick = () => {
+      form[key] = val;
+      box.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+    };
+    box.appendChild(b);
+  });
+}
+function initForm() {
+  buildChips("chip-course", COURSES, "course");
+  buildChips("chip-type", TYPES, "type");
+  buildChips("chip-category", CATEGORIES, "category");
+  ["sel-start", "sel-end"].forEach(id => {
+    const sel = document.getElementById(id);
+    TIME_OPTIONS.forEach(t => {
+      const o = document.createElement("option");
+      o.value = o.textContent = t;
+      sel.appendChild(o);
+    });
+  });
+  document.getElementById("sel-start").value = "08:30";
+  document.getElementById("sel-end").value = "09:30";
+}
+
+document.getElementById("btn-prev-month").onclick = () => {
+  viewMonth--;
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  renderHome();
+};
+document.getElementById("btn-next-month").onclick = () => {
+  viewMonth++;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  renderHome();
+};
+document.getElementById("btn-add").onclick = () => {
+  if (!form.course || !form.type || !form.category) {
+    alert("请先选择课程名称、课程类型和课程分类");
+    return;
+  }
+  const start = document.getElementById("sel-start").value;
+  const end = document.getElementById("sel-end").value;
+  if (toMin(end) <= toMin(start)) {
+    alert("结束时间必须晚于开始时间");
+    return;
+  }
+  const store = loadStore();
+  if (!store[currentDate]) store[currentDate] = [];
+  store[currentDate].push({
+    course: form.course,
+    type: form.type,
+    category: form.category,
+    start, end,
+    note: document.getElementById("inp-note").value.trim()
+  });
+  saveStore(store);
+  document.getElementById("inp-note").value = "";
+  form.course = form.type = form.category = "";
+  buildChips("chip-course", COURSES, "course");
+  buildChips("chip-type", TYPES, "type");
+  buildChips("chip-category", CATEGORIES, "category");
+  renderCourseList();
+};
+document.getElementById("btn-del-last").onclick = () => {
+  const store = loadStore();
+  const courses = store[currentDate] || [];
+  if (courses.length === 0) { alert("今天还没有课程可删"); return; }
+  const last = courses[courses.length - 1];
+  if (!confirm("确定删除最后一条课程:" + last.course + " " + last.start + "~" + last.end + "?")) return;
+  courses.pop();
+  if (courses.length === 0) delete store[currentDate];
+  saveStore(store);
+  renderCourseList();
+};
+document.getElementById("btn-back").onclick = backHome;
+document.getElementById("btn-back2").onclick = backHome;
+
+/* ================= 启动 ================= */
+(function init() {
+  const now = new Date();
+  viewYear = now.getFullYear();
+  viewMonth = now.getMonth();
+  initForm();
+  renderHome();
+})();
+</script>
 </body>
 </html>
