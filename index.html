@@ -380,10 +380,38 @@ function toMin(t) {
   const [h, m] = t.split(":").map(Number);
   return h*60 + m;
 }
-function bucketOf(entry) {
-  if (toMin(entry.end) >= 17*60+30) return "晚班课";
-  if (entry.type === "一对一") return "一对一";
-  return "白班课";
+function durationByBucket(entry) {
+  const start = toMin(entry.start);
+  const end = toMin(entry.end);
+  const boundary = 17*60+30;
+  
+  const result = { "一对一": 0, "白班课": 0, "晚班课": 0 };
+  
+  if (end <= boundary) {
+    // 全部在 17:30 之前
+    const total = (end - start) / 60;
+    if (entry.type === "一对一") {
+      result["一对一"] = total;
+    } else {
+      result["白班课"] = total;
+    }
+  } else if (start >= boundary) {
+    // 全部在 17:30 之后
+    result["晚班课"] = (end - start) / 60;
+  } else {
+    // 跨越 17:30,分段计算
+    const before = (boundary - start) / 60;
+    const after = (end - boundary) / 60;
+    
+    if (entry.type === "一对一") {
+      result["一对一"] = before;
+    } else {
+      result["白班课"] = before;
+    }
+    result["晚班课"] = after;
+  }
+  
+  return result;
 }
 function durationOf(entry) {
   return (toMin(entry.end) - toMin(entry.start)) / 60;
@@ -441,7 +469,10 @@ function renderStats(store) {
   const result = { "一对一": 0, "白班课": 0, "晚班课": 0 };
   for (const key in store) {
     for (const entry of store[key]) {
-      result[bucketOf(entry)] += durationOf(entry);
+      const durations = durationByBucket(entry);
+      result["一对一"] += durations["一对一"];
+      result["白班课"] += durations["白班课"];
+      result["晚班课"] += durations["晚班课"];
     }
   }
   document.getElementById("stat-1v1").textContent = result["一对一"];
